@@ -1,6 +1,6 @@
 package {
     name = "frontend_dom"
-    version = "0.2.0"
+    version = "0.2.1"
     license = "MIT"
     edition = "2026"
     description = "K1341 K 浏览器文档绑定 (用户界面 / 浏览器应用)"
