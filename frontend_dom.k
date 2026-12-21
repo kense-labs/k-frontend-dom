@@ -6,10 +6,10 @@ import .internal.wire;
 import .internal.val;
 root struct Document { fd: i64 = 0, serial: i64 = 0, root_id: i64 = 0, binding: Binding = Binding { .. }, }
 struct Binding { node: i64 = 0, epoch: i64 = 0, listening: bool = false, pending: bool = false, }
-fn dom_diagnostic(rc: i64) -> const u8[:] {
+inline fn dom_diagnostic(rc: i64) -> const u8[:] {
     if rc == -1 { return "transport failed"; } if rc == -2 { return "browser refused"; } if rc == -3 { return "stale element"; } if rc == 0 { return "not found"; } return "ok";
 }
-fn close(d: Document&) { if d.fd > 0 { net::close(d.fd); } d.fd = 0; d.root_id = 0; detach(d.binding); }
+inline fn close(d: Document&) { if d.fd > 0 { net::close(d.fd); } d.fd = 0; d.root_id = 0; detach(d.binding); }
 fn request(d: Document&, method: const u8[:], params: const u8[:], p: val::Pool&) -> i64 {
     if d.fd <= 0 || d.serial >= 2147483647 { return -1; } d.serial += 1;
     let msg = str("{\"id\":", d.serial, ",\"method\":\"", method, "\",\"params\":", params, "}");
@@ -55,14 +55,14 @@ fn type_text(d: Document&, node: i64, text: const u8[:]) -> bool {
     var p = val::Pool { .. }; if request(d, "DOM.focus", str("{\"nodeId\":", node, "}"), p) < 0 { return false; }
     var quoted = str(""); json::format_string(quoted, text); return request(d, "Input.insertText", str("{\"text\":", quoted, "}"), p) >= 0;
 }
-fn listen(b: Binding&, node: i64) -> i64 {
+inline fn listen(b: Binding&, node: i64) -> i64 {
     if node <= 0 || b.node != 0 || b.epoch == 9223372036854775807 { return -3; }
     b.node = node; b.epoch += 1; b.listening = true; return b.epoch;
 }
-fn queue(b: Binding&, ticket: i64) -> bool {
+inline fn queue(b: Binding&, ticket: i64) -> bool {
     if !b.listening || b.epoch != ticket { return false; } b.pending = true; return true;
 }
-fn take(b: Binding&, ticket: i64) -> bool {
+inline fn take(b: Binding&, ticket: i64) -> bool {
     if !b.listening || ticket != b.epoch || !b.pending { return false; } b.pending = false; return true;
 }
 fn detach(b: Binding&) { b.listening = false; b.node = 0; b.pending = false; }

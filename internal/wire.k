@@ -5,7 +5,7 @@ import net;
 import base64;
 import .http_client;
 import .val;
-fn exact(fd: i64, n: i64, b: u8[>..]&) -> bool {
+inline fn exact(fd: i64, n: i64, b: u8[>..]&) -> bool {
     var left = n; while left > 0 { let got = net::read(fd, b, left); if got <= 0 { return false; } left -= got; } return true;
 }
 // For a trusted loopback Chromium test process, with one page.
